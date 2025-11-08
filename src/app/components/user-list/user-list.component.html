@@ -1,0 +1,157 @@
+<!--
+  user-list.component.html - User List Template
+  
+  This template demonstrates:
+  - *ngFor loops with trackBy for performance
+  - *ngIf conditional rendering
+  - Event binding with method calls
+  - Component composition (using child components)
+  - CSS class binding for state management
+-->
+
+<div class="user-list-container">
+  
+  <!-- Header Section -->
+  <div class="list-header">
+    <h2>User Management</h2>
+    <div class="header-actions">
+      <!-- Event binding - calls component method -->
+      <button 
+        class="btn btn-secondary"
+        (click)="refreshUsers()"
+        [disabled]="isLoading">
+        🔄 Refresh
+      </button>
+      
+      <button 
+        class="btn btn-primary"
+        (click)="addNewUser()">
+        ➕ Add User
+      </button>
+    </div>
+  </div>
+  
+  <!-- Error Message -->
+  <!-- *ngIf structural directive - only shows if condition is true -->
+  <div *ngIf="errorMessage" class="error-message">
+    ⚠️ {{ errorMessage }}
+  </div>
+  
+  <!-- Loading State -->
+  <!-- Shows loading spinner while data is being fetched -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Loading users...</p>
+  </div>
+  
+  <!-- Main Content Area -->
+  <div class="content-area" *ngIf="!isLoading">
+    
+    <!-- Users List -->
+    <div class="users-section">
+      <h3>Users ({{ users.length }})</h3>
+      
+      <!-- No users message -->
+      <div *ngIf="users.length === 0" class="no-users">
+        <p>📭 No users found.</p>
+        <button class="btn btn-primary" (click)="addNewUser()">
+          Add First User
+        </button>
+      </div>
+      
+      <!-- Users Grid -->
+      <!-- *ngFor with trackBy for performance optimization -->
+      <!-- trackBy helps Angular identify which items changed -->
+      <div *ngIf="users.length > 0" class="users-grid">
+        <div 
+          *ngFor="let user of users; trackBy: trackByUserId"
+          class="user-card"
+          [class.selected]="selectedUser?.id === user.id"
+          (click)="onUserSelected(user)">
+          
+          <!-- User Avatar -->
+          <div class="user-avatar">
+            <!-- Take first letter of name for avatar -->
+            {{ user.name.charAt(0).toUpperCase() }}
+          </div>
+          
+          <!-- User Info -->
+          <div class="user-info">
+            <h4>{{ user.name }}</h4>
+            <p class="user-email">{{ user.email }}</p>
+            
+            <!-- Optional phone display -->
+            <p *ngIf="user.phone" class="user-phone">
+              📞 {{ user.phone }}
+            </p>
+            
+            <!-- Status Badge -->
+            <span 
+              class="status-badge"
+              [class.active]="user.isActive"
+              [class.inactive]="!user.isActive">
+              {{ user.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </div>
+          
+          <!-- User Actions -->
+          <div class="user-actions">
+            <button 
+              class="btn btn-small btn-danger"
+              (click)="deleteUser(user.id); $event.stopPropagation()"
+              title="Delete user">
+              🗑️
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- User Detail Section -->
+    <!-- Only shows when a user is selected -->
+    <div class="detail-section" *ngIf="selectedUser">
+      
+      <!-- Child Component Usage -->
+      <!-- This demonstrates parent-child communication -->
+      <!-- [user] is @Input - passes data TO child component -->
+      <!-- (close) is @Output - receives events FROM child component -->
+      <app-user-detail 
+        [user]="selectedUser"
+        (close)="onUserDetailClose()">
+      </app-user-detail>
+    </div>
+  </div>
+  
+</div>
+
+<!--
+  Template Concepts Demonstrated:
+  
+  1. Structural Directives:
+     *ngFor="let item of items" - Loops through array
+     *ngIf="condition" - Conditionally shows elements
+  
+  2. Property Binding:
+     [disabled]="isLoading" - Binds component property to DOM property
+     [class.selected]="condition" - Conditional CSS class
+  
+  3. Event Binding:
+     (click)="method()" - Calls component method on click
+     $event.stopPropagation() - Prevents event bubbling
+  
+  4. Component Communication:
+     [user]="selectedUser" - @Input property binding
+     (close)="method()" - @Output event binding
+  
+  5. Template Variables:
+     let user of users - Creates template variable 'user'
+  
+  6. Safe Navigation:
+     selectedUser?.id - Only accesses id if selectedUser is not null
+  
+  7. Interpolation:
+     Double curly braces with expression - Displays component values
+     
+  8. TrackBy Function:
+     trackBy: trackByUserId - Optimizes *ngFor performance
+-->

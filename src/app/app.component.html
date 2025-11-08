@@ -1,0 +1,123 @@
+<!--
+  app.component.html - Root Component Template
+  
+  This template demonstrates key Angular template features:
+  - Data binding (interpolation, property binding, event binding)
+  - Structural directives (*ngFor, *ngIf)
+  - Attribute directives ([class], [title])
+  - Angular Router outlet
+-->
+
+<div class="app-container">
+  
+  <!-- Header Section -->
+  <header class="app-header">
+    
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+      
+      <!-- App Title with String Interpolation -->
+      <!-- Double curly braces is interpolation - displays component property values -->
+      <div class="navbar-brand">
+        <h1>{{ title }}</h1>
+      </div>
+      
+      <!-- Mobile Menu Button -->
+      <!-- (click) is event binding - calls component method when clicked -->
+      <!-- [class] is property binding - conditionally applies CSS classes -->
+      <button 
+        class="mobile-menu-button"
+        (click)="toggleMobileMenu()"
+        [class.active]="isMobileMenuOpen"
+        type="button">
+        ☰
+      </button>
+      
+      <!-- Navigation Links -->
+      <!-- *ngFor is a structural directive - repeats template for each item -->
+      <!-- [class.mobile-open] demonstrates conditional CSS classes -->
+      <ul class="nav-links" [class.mobile-open]="isMobileMenuOpen">
+        <li *ngFor="let navItem of navigationItems; let i = index">
+          
+          <!-- routerLink is Angular's navigation directive -->
+          <!-- [title] is property binding for HTML attributes -->
+          <a 
+            [routerLink]="navItem.route" 
+            [title]="getNavItemTitle(navItem)"
+            class="nav-link">
+            
+            <!-- *ngIf is a structural directive - conditionally shows elements -->
+            <span *ngIf="navItem.icon" class="nav-icon">
+              {{ navItem.icon }}
+            </span>
+            {{ navItem.label }}
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+  
+  <!-- Main Content Area -->
+  <main class="main-content">
+    
+    <!-- Welcome Section (only shown on home page) -->
+    <section class="welcome-section">
+      <h2>Welcome to Angular Learning!</h2>
+      <p>This project demonstrates core Angular concepts:</p>
+      
+      <ul class="concepts-list">
+        <li><strong>Components:</strong> Reusable pieces of UI with logic</li>
+        <li><strong>Services:</strong> Shared business logic and data management</li>
+        <li><strong>Routing:</strong> Navigation between different views</li>
+        <li><strong>Data Binding:</strong> Connection between component and template</li>
+        <li><strong>Directives:</strong> Instructions that modify DOM behavior</li>
+        <li><strong>Dependency Injection:</strong> Design pattern for providing dependencies</li>
+      </ul>
+    </section>
+    
+    <!-- Router Outlet -->
+    <!-- This is where routed components will be displayed -->
+    <!-- Angular's router replaces this with the appropriate component -->
+    <router-outlet></router-outlet>
+  </main>
+  
+  <!-- Footer Section -->
+  <footer class="app-footer">
+    <!-- Example of using computed values in templates -->
+    <p>&copy; {{ currentYear }} Angular Learning Project</p>
+    
+    <!-- Example of conditional rendering with multiple conditions -->
+    <p *ngIf="navigationItems.length > 0">
+      Navigation has {{ navigationItems.length }} items
+    </p>
+  </footer>
+  
+</div>
+
+<!-- 
+  Template Syntax Summary:
+  
+  1. Interpolation: double curly braces with expression
+     - Displays component property values
+     - Can include simple expressions
+  
+  2. Property Binding: [property]="expression"
+     - Sets DOM properties from component values
+     - One-way data flow: component → template
+  
+  3. Event Binding: (event)="method()"
+     - Responds to DOM events
+     - One-way data flow: template → component
+  
+  4. Two-way Binding: [(ngModel)]="property"
+     - Combines property and event binding
+     - Bidirectional data flow
+  
+  5. Structural Directives: *ngFor, *ngIf
+     - Modify DOM structure (add/remove elements)
+     - Note the asterisk (*) prefix
+  
+  6. Attribute Directives: [class], [style]
+     - Modify element appearance or behavior
+     - Don't change DOM structure
+-->

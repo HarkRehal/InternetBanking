@@ -1,0 +1,137 @@
+<!--
+  home.component.html - Home Component Template
+  
+  This template demonstrates:
+  - *ngFor directive for loops
+  - Event binding with (click)
+  - Property binding with [routerLink]
+  - String interpolation with double curly braces
+  - Template method calls
+-->
+
+<div class="home-container">
+  
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <!-- String interpolation displays component property -->
+    <h1>{{ welcomeMessage }}</h1>
+    <p class="hero-description">
+      This Angular application demonstrates core concepts through practical examples.
+      Explore the features below to learn about components, services, routing, and more!
+    </p>
+  </section>
+  
+  <!-- Features Grid -->
+  <section class="features-section">
+    <h2>Learning Features</h2>
+    
+    <!-- *ngFor structural directive loops through array -->
+    <!-- 'let feature of features' creates a template variable -->
+    <!-- 'trackBy' would optimize performance in real apps -->
+    <div class="features-grid">
+      <div 
+        *ngFor="let feature of features; let i = index"
+        class="feature-card"
+        (click)="onFeatureClick(feature)">
+        
+        <!-- Icon display -->
+        <div class="feature-icon">
+          {{ feature.icon }}
+        </div>
+        
+        <!-- Feature content -->
+        <div class="feature-content">
+          <h3>{{ feature.title }}</h3>
+          
+          <!-- Template method call - calling component method from template -->
+          <p>{{ getShortDescription(feature.description) }}</p>
+          
+          <!-- Navigation link -->
+          <a 
+            [routerLink]="feature.route" 
+            class="feature-link"
+            (click)="$event.stopPropagation()">
+            Explore →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Learning Resources -->
+  <section class="resources-section">
+    <h2>Angular Concepts Covered</h2>
+    
+    <div class="concepts-grid">
+      
+      <!-- Components Concept -->
+      <div class="concept-card">
+        <h3>🧩 Components</h3>
+        <ul>
+          <li><strong>&#64;Component decorator</strong> - Defines component metadata</li>
+          <li><strong>Template binding</strong> - Connect component to view</li>
+          <li><strong>Lifecycle hooks</strong> - ngOnInit, ngOnDestroy, etc.</li>
+          <li><strong>Component communication</strong> - &#64;Input, &#64;Output</li>
+        </ul>
+      </div>
+      
+      <!-- Services Concept -->
+      <div class="concept-card">
+        <h3>⚙️ Services</h3>
+        <ul>
+          <li><strong>Dependency Injection</strong> - Provide services to components</li>
+          <li><strong>&#64;Injectable decorator</strong> - Mark class as service</li>
+          <li><strong>Singleton pattern</strong> - Share data across components</li>
+          <li><strong>HTTP client</strong> - Make API calls</li>
+        </ul>
+      </div>
+      
+      <!-- Directives Concept -->
+      <div class="concept-card">
+        <h3>📋 Directives</h3>
+        <ul>
+          <li><strong>*ngFor</strong> - Structural directive for loops</li>
+          <li><strong>*ngIf</strong> - Conditional rendering</li>
+          <li><strong>[class], [style]</strong> - Attribute directives</li>
+          <li><strong>Custom directives</strong> - Extend HTML behavior</li>
+        </ul>
+      </div>
+      
+      <!-- Data Binding Concept -->
+      <div class="concept-card">
+        <h3>🔄 Data Binding</h3>
+        <ul>
+          <li><strong></strong> - Interpolation (one-way)</li>
+          <li><strong>[property]</strong> - Property binding (one-way)</li>
+          <li><strong>(event)</strong> - Event binding (one-way)</li>
+          <li><strong>[(ngModel)]</strong> - Two-way binding</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  
+</div>
+
+<!--
+  Template Syntax Examples in this file:
+  
+  1. Interpolation with double curly braces - feature.title
+     - Displays component property values
+     - One-way binding from component to template
+  
+  2. *ngFor="let feature of features" - Structural Directive
+     - Repeats template for each array item
+     - Creates local template variable (feature)
+  
+  3. (click)="onFeatureClick(feature)" - Event Binding
+     - Calls component method when event occurs
+     - Passes data to the method
+  
+  4. [routerLink]="feature.route" - Property Binding
+     - Sets DOM property from component value
+     - Angular router navigation directive
+  
+  5. getShortDescription(feature.description) - Template Method Call
+     - Calls component method from template
+     - Can pass parameters and return values
+-->

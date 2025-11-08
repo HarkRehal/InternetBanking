@@ -1,0 +1,174 @@
+<!--
+  user-detail.component.html - User Detail Template
+  
+  Demonstrates forms, conditional rendering, and event handling
+-->
+
+<div class="user-detail-container">
+  
+  <!-- Header -->
+  <div class="detail-header">
+    <h3>User Details</h3>
+    <button class="btn btn-secondary" (click)="onClose()">
+      ✕ Close
+    </button>
+  </div>
+  
+  <!-- View Mode -->
+  <div *ngIf="!isEditing" class="view-mode">
+    
+    <!-- User Avatar -->
+    <div class="user-avatar-large">
+      {{ user.name.charAt(0).toUpperCase() }}
+    </div>
+    
+    <!-- User Information -->
+    <div class="user-details">
+      <h2>{{ user.name }}</h2>
+      
+      <div class="detail-row">
+        <strong>Email:</strong>
+        <span>{{ user.email }}</span>
+      </div>
+      
+      <div class="detail-row" *ngIf="user.phone">
+        <strong>Phone:</strong>
+        <span>{{ formatPhoneNumber(user.phone) }}</span>
+      </div>
+      
+      <div class="detail-row" *ngIf="user.company">
+        <strong>Company:</strong>
+        <span>{{ user.company }}</span>
+      </div>
+      
+      <div class="detail-row">
+        <strong>Address:</strong>
+        <span>{{ getFullAddress() }}</span>
+      </div>
+      
+      <div class="detail-row">
+        <strong>Status:</strong>
+        <span 
+          class="status-badge"
+          [class.active]="user.isActive"
+          [class.inactive]="!user.isActive">
+          {{ user.isActive ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+    </div>
+    
+    <!-- Actions -->
+    <div class="detail-actions">
+      <button class="btn btn-primary" (click)="toggleEdit()">
+        ✏️ Edit User
+      </button>
+    </div>
+  </div>
+  
+  <!-- Edit Mode -->
+  <div *ngIf="isEditing" class="edit-mode">
+    
+    <form class="edit-form">
+      
+      <div class="form-group">
+        <label for="name">Name *</label>
+        <input 
+          type="text" 
+          id="name"
+          [(ngModel)]="editForm.name"
+          class="form-control"
+          required>
+      </div>
+      
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input 
+          type="email" 
+          id="email"
+          [(ngModel)]="editForm.email"
+          class="form-control"
+          required>
+      </div>
+      
+      <div class="form-group">
+        <label for="phone">Phone</label>
+        <input 
+          type="tel" 
+          id="phone"
+          [(ngModel)]="editForm.phone"
+          class="form-control">
+      </div>
+      
+      <div class="form-group">
+        <label for="company">Company</label>
+        <input 
+          type="text" 
+          id="company"
+          [(ngModel)]="editForm.company"
+          class="form-control">
+      </div>
+      
+      <!-- Address Fields -->
+      <div class="address-group" *ngIf="editForm.address">
+        <h4>Address</h4>
+        
+        <div class="form-group">
+          <label for="street">Street</label>
+          <input 
+            type="text" 
+            id="street"
+            [(ngModel)]="editForm.address.street"
+            class="form-control">
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="city">City</label>
+            <input 
+              type="text" 
+              id="city"
+              [(ngModel)]="editForm.address.city"
+              class="form-control">
+          </div>
+          
+          <div class="form-group">
+            <label for="zipcode">Zipcode</label>
+            <input 
+              type="text" 
+              id="zipcode"
+              [(ngModel)]="editForm.address.zipcode"
+              class="form-control">
+          </div>
+        </div>
+      </div>
+      
+      <!-- Status Toggle -->
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input 
+            type="checkbox"
+            [(ngModel)]="editForm.isActive">
+          Active User
+        </label>
+      </div>
+      
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button 
+          type="button"
+          class="btn btn-secondary"
+          (click)="toggleEdit()">
+          Cancel
+        </button>
+        
+        <button 
+          type="button"
+          class="btn btn-primary"
+          (click)="saveUser()">
+          Save Changes
+        </button>
+      </div>
+    </form>
+  </div>
+  
+</div>
