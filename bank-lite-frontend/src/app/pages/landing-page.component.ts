@@ -1,7 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { LayoutConfigService } from '../services/layout-config.service';
+import { AuthService, User } from '../services/auth.service';
 import { LandingPageConfig, ComponentSlot } from '../interfaces/layout-config.interface';
 import { AccountDisplayComponent } from '../components/account-display.component';
 import { LoanDisplayComponent } from '../components/loan-display.component';
@@ -18,6 +20,22 @@ import { TransfersComponent } from '../components/transfers.component';
   ],
   template: `
     <div class="landing-page">
+      <!-- Top Navigation Bar -->
+      <nav class="top-nav">
+        <div class="nav-content">
+          <div class="nav-brand">
+            <h2>Bank Lite Dashboard</h2>
+          </div>
+          <div class="nav-user" *ngIf="currentUser$ | async as user">
+            <span class="user-welcome">Welcome, {{ user.fullName }}</span>
+            <button class="logout-btn" (click)="logout()">
+              <span class="logout-icon">↪</span>
+              Logout
+            </button>
+          </div>
+        </div>
+      </nav>
+
       <ng-container *ngIf="config$ | async as config">
         <!-- Full-width header when enabled -->
         <header class="page-header full-width-header" *ngIf="config.branding.useFullWidthHeader">
@@ -69,6 +87,68 @@ import { TransfersComponent } from '../components/transfers.component';
       min-height: 100vh;
       background: var(--theme-gradient, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
       font-family: var(--font-family, 'Inter, sans-serif');
+    }
+
+    /* Top Navigation Styles */
+    .top-nav {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .nav-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .nav-brand h2 {
+      margin: 0;
+      color: #333;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .user-welcome {
+      color: #666;
+      font-weight: 500;
+    }
+
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 16px;
+      background: #dc3545;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .logout-btn:hover {
+      background: #c82333;
+      transform: translateY(-1px);
+    }
+
+    .logout-icon {
+      font-size: 1.1em;
     }
     
     /* Full-width header styles */
@@ -234,9 +314,15 @@ import { TransfersComponent } from '../components/transfers.component';
 })
 export class LandingPageComponent implements OnInit {
   config$: Observable<LandingPageConfig | null>;
+  currentUser$: Observable<User | null>;
 
-  constructor(private layoutConfigService: LayoutConfigService) {
+  constructor(
+    private layoutConfigService: LayoutConfigService,
+    private authService: AuthService,
+    private router: Router
+  ) {
     this.config$ = this.layoutConfigService.getConfig();
+    this.currentUser$ = this.authService.currentUser$;
   }
 
   ngOnInit(): void {
@@ -247,5 +333,10 @@ export class LandingPageComponent implements OnInit {
     return config.landingPageLayout.slots
       .filter(slot => slot.enabled)
       .sort((a, b) => a.position - b.position);
+  }
+
+  logout(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
   }
 }
