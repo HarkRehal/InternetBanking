@@ -1,0 +1,81 @@
+{
+  "branding": {
+    "bankName": "Bank Lite",
+    "logoUrl": "/assets/images/golden-gate-header.svg",
+    "logoAlt": "Bank Lite - San Francisco Bay Area Banking",
+    "welcomeMessage": "Welcome to Bank Lite San Francisco!",
+    "tagline": "Your Financial Gateway - Connecting Dreams to Reality",
+    "useFullWidthHeader": true
+  },
+  "theme": {
+    "primary": "#c41e3a",
+    "secondary": "#ff6b35", 
+    "accent": "#4a90e2",
+    "background": "#f8f9fa",
+    "surface": "#ffffff",
+    "onSurface": "#2c3e50",
+    "success": "#27ae60",
+    "warning": "#ffd23f",
+    "error": "#c41e3a",
+    "gradientStart": "#ff6b35",
+    "gradientEnd": "#667eea"
+  },
+  "typography": {
+    "fontFamily": "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif",
+    "headingFont": "Inter Tight, sans-serif",
+    "fontSize": {
+      "small": "0.875rem",
+      "medium": "1rem", 
+      "large": "1.25rem",
+      "xlarge": "2.5rem"
+    },
+    "fontWeights": {
+      "light": 300,
+      "normal": 400,
+      "medium": 500,
+      "bold": 700
+    }
+  },
+  "landingPageLayout": {
+    "slots": [
+      {
+        "id": "slot-1", 
+        "position": 1,
+        "component": "transfers",
+        "enabled": true,
+        "title": "Quick Actions"
+      },
+      {
+        "id": "slot-2",
+        "position": 2, 
+        "component": "account-display",
+        "enabled": true,
+        "title": "Your Accounts"
+      },
+      {
+        "id": "slot-3",
+        "position": 3,
+        "component": "loan-display", 
+        "enabled": true,
+        "title": "Loan Services"
+      }
+    ]
+  },
+  "availableComponents": [
+    {
+      "id": "account-display",
+      "name": "Account Display",
+      "description": "Shows account balance and recent transactions"
+    },
+    {
+      "id": "loan-display", 
+      "name": "Loan Display",
+      "description": "Shows loan details and payment information"
+    },
+    {
+      "id": "transfers",
+      "name": "Transfers",
+      "description": "Quick transfer functionality"
+    }
+  ]
+}

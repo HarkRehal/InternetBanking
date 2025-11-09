@@ -1,151 +1,87 @@
-# Angular Learning Project
+# Bank Lite Internet Banking
 
-A comprehensive Angular application designed to teach core Angular concepts through practical, well-commented examples.
+Bank Lite is a configurable internet banking experience built with Angular. It showcases a Golden Gate Bridge inspired visual theme, JSON-driven layout configuration, resilient API integration, and a complete authentication flow with session management.
 
-## 🎯 Learning Objectives
+## Highlights
 
-This project demonstrates:
+- **Modern Dashboard** with accounts, loans, and transfers widgets driven by configuration
+- **Authentication System** including login screen, remember-me option, route guards, and logout
+- **Banking API Service** that performs HTTP calls and gracefully falls back to mock data
+- **Configurable Theme & Layout** controlled through `public/config/layout-config.json`
+- **Responsive UI** featuring polished styling, loading states, and user-friendly error messaging
 
-- **Components** - Creating reusable UI components with lifecycle hooks
-- **Services** - Dependency injection and data management patterns  
-- **Templates** - Data binding, directives, and template syntax
-- **Routing** - Navigation between different application views
-- **Forms** - Template-driven forms with validation
-- **Communication** - Parent-child component communication with @Input/@Output
-- **RxJS** - Observables, subscriptions, and reactive programming patterns
+## Project Structure
 
-## 🚀 Quick Start
+```
+bank-lite-frontend/
+├── public/                  # Static assets and configuration
+├── src/
+│   ├── app/
+│   │   ├── components/      # Standalone UI components (login, account, loan, transfers)
+│   │   ├── guards/          # Route protection helpers
+│   │   ├── interfaces/      # Shared TypeScript contracts
+│   │   ├── pages/           # Page-level components (dashboard)
+│   │   └── services/        # Auth, API, layout, and theme services
+│   ├── assets/              # Runtime configuration assets
+│   ├── main.ts              # Angular bootstrap
+│   └── styles.scss          # Global styling
+└── README.md
+```
 
-### Prerequisites
-- Node.js (v18 or higher)
-- npm (comes with Node.js)
-
-### Installation
-
-1. **Clone or download this project**
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-3. **Start development server**:
-   ```bash
-   npm start
-   ```
-4. **Open your browser** to `http://localhost:4200`
-
-### Project Commands
+## Quick Start
 
 ```bash
-npm start          # Start development server
-npm run build      # Build for production
-npm test           # Run unit tests (when configured)
+git clone https://github.com/HarkRehal/InternetBanking.git
+cd InternetBanking/bank-lite-frontend
+npm install
+npm start
+# open http://localhost:4200
 ```
 
-## 📁 Project Structure
+### Demo Credentials
+- Username: `demo`
+- Password: `password123`
 
+## Core Features
+
+- **Login & Auth**: Template-driven login form with validation, remember-me, and an `AuthService` backed by `BehaviorSubject`
+- **Protected Routes**: Functional `authGuard` ensures the dashboard is only accessible to authenticated users
+- **Dashboard Experience**: Landing page renders configured widgets and shows personalized welcome messaging
+- **API Integration**: `banking-api.service` fetches data via HTTP with mock fallbacks and simulated latency
+- **Config Driven UI**: Adjust branding, layout slots, and theming via JSON without rebuilding the app
+
+## Configuration
+
+Update `public/config/layout-config.json` to change:
+
+- **Branding** – bank name, logo URLs, welcome messages
+- **Theme** – gradient colors, typography, accent palette
+- **Layout** – enable/disable slots and control ordering
+
+Changes are loaded at runtime by the layout configuration service.
+
+## NPM Scripts
+
+```bash
+npm start          # Run local development server
+npm run build      # Create production build in dist/
+npm test           # Placeholder for future tests
 ```
-src/app/
-├── components/
-│   ├── home/              # Landing page with Angular concepts overview
-│   ├── user-list/         # User management with service integration
-│   ├── user-detail/       # User details with forms and validation
-│   └── todo-list/         # Simple todo CRUD operations
-├── services/
-│   ├── user.service.ts    # User data service with full CRUD
-│   └── todo.service.ts    # Todo data service
-├── app.component.*        # Root component with navigation
-├── app.module.ts          # Root module with routing configuration
-└── main.ts               # Application entry point
-```
 
-## 🧭 Navigation Guide
+## Technology Stack
 
-### Home Page (`/`)
-- Overview of Angular concepts
-- Feature cards explaining each learning area
-- Links to different sections
+- Angular 17+ with standalone components
+- TypeScript for strict typing
+- RxJS observables for async data handling
+- SCSS and CSS custom properties for theming
 
-### Users Page (`/users`)
-- **Component Communication**: Parent-child with @Input/@Output
-- **Service Usage**: Dependency injection and Observable patterns
-- **Form Handling**: Edit user details with validation
-- **State Management**: Local component state and service data
+## Contributing
 
-### Todos Page (`/todos`)
-- **Two-way Binding**: [(ngModel)] for form inputs
-- **CRUD Operations**: Create, read, update, delete todos
-- **Template Directives**: *ngFor, *ngIf, class binding
-- **Event Handling**: Click events and form submission
-
-## 📚 Key Angular Concepts Covered
-
-### 1. Components
-- `@Component` decorator and metadata
-- Component lifecycle hooks (OnInit, OnDestroy, OnChanges)
-- Template and style encapsulation
-- TypeScript interfaces for type safety
-
-### 2. Services & Dependency Injection
-- `@Injectable` decorator
-- Service singleton pattern
-- Constructor injection
-- Observable-based data services
-
-### 3. Templates & Data Binding
-- **Interpolation**: `{{ expression }}`
-- **Property Binding**: `[property]="value"`
-- **Event Binding**: `(event)="handler()"`
-- **Two-way Binding**: `[(ngModel)]="property"`
-
-### 4. Directives
-- **Structural**: `*ngFor`, `*ngIf`
-- **Attribute**: `[class]`, `[style]`, `[disabled]`
-- Template reference variables and safe navigation
-
-### 5. Component Communication
-- **@Input()**: Pass data from parent to child
-- **@Output()**: Send events from child to parent
-- **EventEmitter**: Custom event emission
-
-### 6. RxJS & Observables
-- Service methods return Observables
-- Component subscription management
-- Error handling with catchError
-- Async data with loading states
-
-## 🎓 Learning Path
-
-1. **Start with Home Component** - Understand basic Angular concepts
-2. **Explore App Component** - Learn about routing and navigation
-3. **Study User Components** - Deep dive into component communication
-4. **Examine Services** - Understand dependency injection and data management
-5. **Review Templates** - Master Angular template syntax and directives
-
-## 💡 Code Comments
-
-Every file includes extensive comments explaining:
-- **What** each piece of code does
-- **Why** specific patterns are used
-- **How** Angular concepts work together
-- **Best practices** and common patterns
-
-## 🔧 Extending the Project
-
-This project serves as a foundation. You can extend it by:
-- Adding HTTP client for real API calls
-- Implementing reactive forms (FormBuilder)
-- Adding route guards and resolvers
-- Creating custom directives and pipes
-- Adding unit tests with Jasmine/Karma
-- Implementing state management (NgRx)
-
-## 📖 Additional Resources
-
-- [Angular Official Documentation](https://angular.io/docs)
-- [Angular CLI Reference](https://angular.io/cli)
-- [RxJS Documentation](https://rxjs.dev/)
-- [TypeScript Handbook](https://www.typescriptlang.org/docs/)
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Submit a pull request for review
 
 ---
 
-**Happy Learning!** 🚀 Explore the code, modify components, and experiment with different Angular features to deepen your understanding.
+Enjoy exploring Bank Lite and adapting it to your own banking scenarios!

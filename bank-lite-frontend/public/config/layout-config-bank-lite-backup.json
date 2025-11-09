@@ -1,0 +1,80 @@
+{
+  "branding": {
+    "bankName": "Bank Lite",
+    "logoUrl": "/assets/images/bank-logo.svg",
+    "logoAlt": "Bank Lite Logo", 
+    "welcomeMessage": "Welcome back to Bank Lite!",
+    "tagline": "Your financial freedom starts here"
+  },
+  "theme": {
+    "primary": "#667eea",
+    "secondary": "#764ba2",
+    "accent": "#3498db",
+    "background": "#f8f9fa",
+    "surface": "#ffffff",
+    "onSurface": "#2c3e50",
+    "success": "#27ae60",
+    "warning": "#f39c12",
+    "error": "#e74c3c",
+    "gradientStart": "#667eea",
+    "gradientEnd": "#764ba2"
+  },
+  "typography": {
+    "fontFamily": "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+    "headingFont": "Inter Tight, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+    "fontSize": {
+      "small": "0.875rem",
+      "medium": "1rem",
+      "large": "1.25rem",
+      "xlarge": "2.5rem"
+    },
+    "fontWeights": {
+      "light": 300,
+      "normal": 400,
+      "medium": 500,
+      "bold": 700
+    }
+  },
+  "landingPageLayout": {
+    "slots": [
+      {
+        "id": "slot-1",
+        "position": 1,
+        "component": "account-display",
+        "enabled": true,
+        "title": "Account Overview"
+      },
+      {
+        "id": "slot-2",
+        "position": 2,
+        "component": "transfers",
+        "enabled": true,
+        "title": "Quick Transfer"
+      },
+      {
+        "id": "slot-3",
+        "position": 3,
+        "component": "loan-display",
+        "enabled": true,
+        "title": "Loan Information"
+      }
+    ]
+  },
+  "availableComponents": [
+    {
+      "id": "account-display",
+      "name": "Account Display",
+      "description": "Shows account balance and recent transactions"
+    },
+    {
+      "id": "loan-display",
+      "name": "Loan Display",
+      "description": "Shows loan details and payment information"
+    },
+    {
+      "id": "transfers",
+      "name": "Transfers",
+      "description": "Quick transfer functionality"
+    }
+  ]
+}
