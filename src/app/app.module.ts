@@ -10,12 +10,16 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { HttpClientModule } from '@angular/common/http';
+
+import { NgChartsModule } from 'ng2-charts';
 
 import { AppComponent } from './app.component';
 import { UserListComponent } from './components/user-list/user-list.component';
 import { UserDetailComponent } from './components/user-detail/user-detail.component';
 import { TodoListComponent } from './components/todo-list/todo-list.component';
 import { HomeComponent } from './components/home/home.component';
+import { EngineeringMetricsComponent } from './components/engineering-metrics/engineering-metrics.component';
 
 import { UserService } from './services/user.service';
 import { TodoService } from './services/todo.service';
@@ -34,16 +38,20 @@ import { TodoService } from './services/todo.service';
     UserListComponent,   // Component to display list of users
     UserDetailComponent, // Component to show user details
     TodoListComponent,   // Component to manage todos
-    HomeComponent        // Home page component
+    HomeComponent,       // Home page component
+    EngineeringMetricsComponent // Admin metrics dashboard
   ],
   imports: [
     BrowserModule,       // Provides services essential for running in browser
     FormsModule,         // Enables template-driven forms (ngModel, etc.)
+    HttpClientModule,    // Enables HttpClient for API calls
+    NgChartsModule,      // Chart.js bindings for Angular
     RouterModule.forRoot([
       // Define routes for navigation
       { path: '', component: HomeComponent },
       { path: 'users', component: UserListComponent },
       { path: 'todos', component: TodoListComponent },
+      { path: 'admin/metrics', component: EngineeringMetricsComponent },
       { path: '**', redirectTo: '' } // Wildcard route - redirect unknown paths to home
     ])
   ],

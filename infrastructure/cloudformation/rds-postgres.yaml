@@ -1,0 +1,239 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Complete public networking and PostgreSQL RDS deployment for Bank Lite.
+  Creates a VPC, public subnets, internet gateway, route tables, security
+  groups, subnet group, and an RDS instance that is reachable from the public
+  internet (within the configured CIDR range).
+
+Parameters:
+  VPCCidr:
+    Type: String
+    Default: 10.20.0.0/16
+    Description: CIDR block for the new VPC.
+
+  PublicSubnet1Cidr:
+    Type: String
+    Default: 10.20.1.0/24
+    Description: CIDR block for the first public subnet.
+
+  PublicSubnet2Cidr:
+    Type: String
+    Default: 10.20.2.0/24
+    Description: CIDR block for the second public subnet.
+
+  PublicSubnet1Az:
+    Type: AWS::EC2::AvailabilityZone::Name
+    Default: us-east-1a
+    Description: Availability Zone for the first public subnet.
+
+  PublicSubnet2Az:
+    Type: AWS::EC2::AvailabilityZone::Name
+    Default: us-east-1b
+    Description: Availability Zone for the second public subnet.
+
+  AllowedCidrForIngress:
+    Type: String
+    Default: 0.0.0.0/0
+    Description: CIDR block allowed to reach the database. Restrict for production use.
+
+  DBInstanceIdentifier:
+    Type: String
+    Default: banklite-db
+    Description: Identifier for the RDS instance.
+
+  DBName:
+    Type: String
+    Default: banklite
+    AllowedPattern: '^[a-zA-Z][a-zA-Z0-9_]+$'
+    ConstraintDescription: Database name must start with a letter and contain only alphanumeric characters or underscores.
+    Description: Initial database created inside the RDS instance.
+
+  MasterUsername:
+    Type: String
+    Default: bankliteadmin
+    MinLength: 1
+    MaxLength: 16
+    AllowedPattern: '^[a-zA-Z0-9_]+$'
+    ConstraintDescription: Master username must contain only alphanumeric characters or underscores.
+    Description: Master database username.
+
+  MasterUserPassword:
+    Type: String
+    NoEcho: true
+    MinLength: 8
+    MaxLength: 41
+    Description: Master database password (provide a secure value when deploying).
+
+  DBInstanceClass:
+    Type: String
+    Default: db.t3.micro
+    AllowedValues:
+      - db.t3.micro
+      - db.t3.small
+      - db.t4g.micro
+      - db.t4g.small
+      - db.m5.large
+    Description: Instance size for the RDS database.
+
+  AllocatedStorage:
+    Type: Number
+    Default: 20
+    MinValue: 20
+    MaxValue: 1000
+    Description: Allocated storage in GiB for the RDS instance.
+
+  EngineVersion:
+    Type: String
+    Default: '16.3'
+    Description: PostgreSQL engine version.
+
+Resources:
+  VPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: !Ref VPCCidr
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: banklite-vpc
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: banklite-igw
+
+  VPCGatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref VPC
+      InternetGatewayId: !Ref InternetGateway
+
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref VPC
+      Tags:
+        - Key: Name
+          Value: banklite-public-rt
+
+  PublicRoute:
+    Type: AWS::EC2::Route
+    DependsOn: VPCGatewayAttachment
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+
+  PublicSubnet1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: !Ref PublicSubnet1Cidr
+      AvailabilityZone: !Ref PublicSubnet1Az
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: banklite-public-subnet-1
+
+  PublicSubnet2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      CidrBlock: !Ref PublicSubnet2Cidr
+      AvailabilityZone: !Ref PublicSubnet2Az
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: banklite-public-subnet-2
+
+  PublicSubnet1RouteAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      SubnetId: !Ref PublicSubnet1
+
+  PublicSubnet2RouteAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      SubnetId: !Ref PublicSubnet2
+
+  DBSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Allow inbound PostgreSQL for Bank Lite
+      VpcId: !Ref VPC
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          CidrIp: !Ref AllowedCidrForIngress
+      SecurityGroupEgress:
+        - IpProtocol: -1
+          FromPort: 0
+          ToPort: 0
+          CidrIp: 0.0.0.0/0
+      Tags:
+        - Key: Name
+          Value: banklite-db-sg
+
+  DBSubnetGroup:
+    Type: AWS::RDS::DBSubnetGroup
+    Properties:
+      DBSubnetGroupDescription: Public subnet group for Bank Lite RDS
+      SubnetIds:
+        - !Ref PublicSubnet1
+        - !Ref PublicSubnet2
+      Tags:
+        - Key: Name
+          Value: banklite-db-subnet-group
+
+  BankLiteRDSInstance:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBInstanceIdentifier: !Ref DBInstanceIdentifier
+      DBInstanceClass: !Ref DBInstanceClass
+      AllocatedStorage: !Ref AllocatedStorage
+      Engine: postgres
+      EngineVersion: !Ref EngineVersion
+      MasterUsername: !Ref MasterUsername
+      MasterUserPassword: !Ref MasterUserPassword
+      DBName: !Ref DBName
+      VPCSecurityGroups:
+        - !Ref DBSecurityGroup
+      DBSubnetGroupName: !Ref DBSubnetGroup
+      BackupRetentionPeriod: 7
+      PreferredBackupWindow: 07:00-09:00
+      PreferredMaintenanceWindow: Sun:10:00-Sun:12:00
+      PubliclyAccessible: true
+      MultiAZ: false
+      AutoMinorVersionUpgrade: true
+      DeletionProtection: false
+      StorageType: gp3
+      StorageEncrypted: true
+    DeletionPolicy: Snapshot
+    UpdateReplacePolicy: Snapshot
+
+Outputs:
+  VpcId:
+    Description: Identifier of the newly created VPC.
+    Value: !Ref VPC
+
+  PublicSubnetIds:
+    Description: Comma-delimited list of public subnet IDs used by the database.
+    Value: !Join [ ',', [ !Ref PublicSubnet1, !Ref PublicSubnet2 ] ]
+
+  DBSecurityGroupId:
+    Description: ID of the security group allowing database access.
+    Value: !Ref DBSecurityGroup
+
+  DBEndpointAddress:
+    Description: Endpoint address of the RDS instance.
+    Value: !GetAtt BankLiteRDSInstance.Endpoint.Address
+
+  DBEndpointPort:
+    Description: Port number of the RDS instance.
+    Value: !GetAtt BankLiteRDSInstance.Endpoint.Port

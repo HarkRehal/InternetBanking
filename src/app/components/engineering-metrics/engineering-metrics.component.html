@@ -1,0 +1,70 @@
+<section class="metrics-layout">
+  <header class="metrics-header">
+    <h2>Engineering Metrics</h2>
+    <p>Track deployment health and pull request flow to connect engineering work with outcomes.</p>
+  </header>
+
+  <section class="metrics-grid" *ngIf="doraMetrics as dora">
+    <article class="metric-card">
+      <h3>Deployment Frequency</h3>
+      <p class="metric-value">{{ dora.deploymentFrequency }}</p>
+      <p class="metric-subtitle">deploys in {{ dora.period }}</p>
+    </article>
+    <article class="metric-card">
+      <h3>Lead Time for Changes</h3>
+      <p class="metric-value">{{ dora.leadTimeForChangesHours }}h</p>
+      <p class="metric-subtitle">median hours to production</p>
+    </article>
+    <article class="metric-card">
+      <h3>Mean Time to Recovery</h3>
+      <p class="metric-value">{{ dora.meanTimeToRecoveryHours }}h</p>
+      <p class="metric-subtitle">median incident recovery time</p>
+    </article>
+    <article class="metric-card">
+      <h3>Change Failure Rate</h3>
+      <p class="metric-value">{{ dora.changeFailureRatePercent }}%</p>
+      <p class="metric-subtitle">failed deploys in {{ dora.period }}</p>
+    </article>
+  </section>
+
+  <section class="chart-section">
+    <h3>DORA Overview</h3>
+    <canvas
+      baseChart
+      [data]="doraChartData"
+      [options]="doraChartOptions"
+      [type]="'bar'">
+    </canvas>
+  </section>
+
+  <section class="chart-section" *ngIf="pullRequestMetrics.length">
+    <h3>Pull Request Flow</h3>
+    <canvas
+      baseChart
+      [data]="prChartData"
+      [options]="prChartOptions"
+      [type]="'line'">
+    </canvas>
+
+    <table class="pr-table">
+      <thead>
+        <tr>
+          <th>Repository</th>
+          <th>Merged</th>
+          <th>Open</th>
+          <th>Avg Time to Merge (hrs)</th>
+          <th>Review Coverage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let pr of pullRequestMetrics">
+          <td>{{ pr.repository }}</td>
+          <td>{{ pr.merged }}</td>
+          <td>{{ pr.open }}</td>
+          <td>{{ pr.averageTimeToMergeHours }}</td>
+          <td>{{ pr.reviewCoveragePercent }}%</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</section>

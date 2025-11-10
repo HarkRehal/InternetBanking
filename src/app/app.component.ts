@@ -52,7 +52,8 @@ export class AppComponent implements OnInit, OnDestroy {
   navigationItems: NavigationItem[] = [
     { label: 'Home', route: '/', icon: 'home' },
     { label: 'Users', route: '/users', icon: 'users' },
-    { label: 'Todos', route: '/todos', icon: 'tasks' }
+    { label: 'Todos', route: '/todos', icon: 'tasks' },
+    { label: 'Engineering Metrics', route: '/admin/metrics', icon: 'analytics' }
   ];
   
   // Property to track if mobile menu is open

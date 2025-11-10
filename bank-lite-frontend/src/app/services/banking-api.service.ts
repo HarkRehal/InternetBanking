@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { delay, map, catchError } from 'rxjs/operators';
 import { Account, Transaction, ApiResponse } from '../interfaces/banking-api.interface';
 
@@ -8,49 +8,45 @@ import { Account, Transaction, ApiResponse } from '../interfaces/banking-api.int
   providedIn: 'root'
 })
 export class BankingApiService {
-  private readonly baseUrl = 'http://localhost:3000/api';
-  private readonly useMockData = true; // Toggle between mock and real API
+  private readonly baseUrl = 'http://localhost:4300/api';
 
   constructor(private http: HttpClient) {}
 
   // Account Operations
   getAccounts(): Observable<Account[]> {
-    if (this.useMockData) {
-      return this.getMockAccounts();
-    }
-    
     return this.http.get<ApiResponse<Account[]>>(`${this.baseUrl}/accounts`).pipe(
-      map(response => response.data),
-      catchError(this.handleError)
+      map(response => response.data.map((account) => this.hydrateAccount(account))),
+      catchError((error) => {
+        console.warn('Falling back to mock accounts after API error:', error);
+        return this.getMockAccounts();
+      })
     );
   }
 
   getAccountById(accountId: string): Observable<Account | null> {
-    if (this.useMockData) {
-      return this.getMockAccounts().pipe(
-        map(accounts => accounts.find(acc => acc.id === accountId) || null)
-      );
-    }
-    
     return this.http.get<ApiResponse<Account>>(`${this.baseUrl}/accounts/${accountId}`).pipe(
-      map(response => response.data),
-      catchError(this.handleError)
+      map(response => this.hydrateAccount(response.data)),
+      catchError((error) => {
+        console.warn(`Falling back to mock account ${accountId} after API error:`, error);
+        return this.getMockAccounts().pipe(
+          map((accounts) => accounts.find((acc) => acc.id === accountId) ?? null)
+        );
+      })
     );
   }
 
   // Transaction Operations
   getRecentTransactions(accountId?: string, limit: number = 5): Observable<Transaction[]> {
-    if (this.useMockData) {
-      return this.getMockTransactions(accountId, limit);
-    }
-    
     const params = new URLSearchParams();
     if (accountId) params.set('accountId', accountId);
     params.set('limit', limit.toString());
     
     return this.http.get<ApiResponse<Transaction[]>>(`${this.baseUrl}/transactions?${params}`).pipe(
-      map(response => response.data),
-      catchError(this.handleError)
+      map(response => response.data.map((transaction) => this.hydrateTransaction(transaction))),
+      catchError((error) => {
+        console.warn('Falling back to mock transactions after API error:', error);
+        return this.getMockTransactions(accountId, limit);
+      })
     );
   }
 
@@ -137,17 +133,17 @@ export class BankingApiService {
     return of(filteredTransactions.slice(0, limit)).pipe(delay(600));
   }
 
-  private handleError(error: any): Observable<never> {
-    console.error('Banking API Error:', error);
-    return throwError(() => new Error('Failed to fetch data from banking API'));
+  private hydrateAccount(account: Account): Account {
+    return {
+      ...account,
+      lastUpdated: account.lastUpdated ? new Date(account.lastUpdated) : new Date()
+    };
   }
 
-  // Configuration methods
-  setApiBaseUrl(url: string): void {
-    // Update base URL for different environments
-  }
-
-  toggleMockData(useMock: boolean): void {
-    // Toggle between mock and real API data
+  private hydrateTransaction(transaction: Transaction): Transaction {
+    return {
+      ...transaction,
+      date: transaction.date ? new Date(transaction.date) : new Date()
+    };
   }
 }
