@@ -46,6 +46,29 @@ npm start
 
 # Launch the Angular learning playground (optional)
 npm run start:angular-learning
+
+## Containerized Setup
+
+```bash
+# Build and run both services
+docker compose up --build
+
+# Frontend is available at http://localhost:4200
+# Backend API + metrics exposed at http://localhost:4300
+
+# Stop and clean up containers
+docker compose down
+```
+
+### Images (optional manual build)
+
+```bash
+# Backend
+docker build -t bank-lite-api:latest server
+
+# Frontend
+docker build -t bank-lite-frontend:latest bank-lite-frontend
+```
 ```
 
 ### Demo Credentials
